@@ -105,26 +105,37 @@ public class InputService
         SendMouse(flags);
     }
 
-    private void SendMouse(uint flags, uint mouseData = 0)
+    
+private void SendMouse(uint flags, uint mouseData = 0)
+{
+    var input = new INPUT
     {
-        var input = new INPUT
+        type = INPUT_MOUSE,
+        data = new InputUnion
         {
-            type = INPUT_MOUSE,
-            data = new InputUnion
+            mouse = new MOUSEINPUT
             {
-                mouse = new MOUSEINPUT
-                {
-                    dwFlags = flags,
-                    mouseData = mouseData
-                }
+                dwFlags = flags,
+                mouseData = mouseData
             }
-        };
+        }
+    };
 
-        SendInput(
-            1,
-            new[] { input },
-            Marshal.SizeOf<INPUT>());
+    uint sent = SendInput(
+        1,
+        new[] { input },
+        Marshal.SizeOf<INPUT>()
+    );
+
+    if (sent != 1)
+    {
+        throw new Win32Exception(
+            Marshal.GetLastWin32Error(),
+            "Windows failed to send mouse input."
+        );
     }
+}
+
 
     public void MoveMouseAbsolute(int x, int y)
     {
@@ -161,13 +172,14 @@ public class InputService
         SendInput(1, new[] { input }, Marshal.SizeOf<INPUT>());
     }
 
-    public void LeftClickAt(int x, int y)
+   
+public void LeftClickAt(int x, int y)
 {
     SendMouseAt(
         x,
         y,
-        new MOUSEINPUT { dwFlags = MOUSEEVENTF_LEFTDOWN },
-        new MOUSEINPUT { dwFlags = MOUSEEVENTF_LEFTUP }
+        MOUSEEVENTF_LEFTDOWN,
+        MOUSEEVENTF_LEFTUP
     );
 }
 
@@ -176,8 +188,8 @@ public void RightClickAt(int x, int y)
     SendMouseAt(
         x,
         y,
-        new MOUSEINPUT { dwFlags = MOUSEEVENTF_RIGHTDOWN },
-        new MOUSEINPUT { dwFlags = MOUSEEVENTF_RIGHTUP }
+        MOUSEEVENTF_RIGHTDOWN,
+        MOUSEEVENTF_RIGHTUP
     );
 }
 
@@ -186,18 +198,18 @@ public void ScrollAt(int x, int y, int delta)
     SendMouseAt(
         x,
         y,
-        new MOUSEINPUT
-        {
-            dwFlags = MOUSEEVENTF_WHEEL,
-            mouseData = unchecked((uint)delta)
-        }
+        MOUSEEVENTF_WHEEL,
+        unchecked((uint)delta)
     );
 }
+
 
 private void SendMouseAt(
     int x,
     int y,
-    params MOUSEINPUT[] actions)
+    uint firstFlag,
+    uint secondFlag = 0,
+    uint mouseData = 0)
 {
     if (!GetCursorPos(out POINT originalPosition))
     {
@@ -207,51 +219,45 @@ private void SendMouseAt(
         );
     }
 
-    var inputs = new List<INPUT>
+    try
     {
-        CreateAbsoluteMoveInput(x, y)
-    };
-
-    foreach (var action in actions)
-    {
-        inputs.Add(new INPUT
+        // 1. Mover o cursor para o segundo monitor.
+        if (!SetCursorPos(x, y))
         {
-            type = INPUT_MOUSE,
-            data = new InputUnion
-            {
-                mouse = action
-            }
-        });
+            throw new Win32Exception(
+                Marshal.GetLastWin32Error(),
+                "Could not move cursor to target."
+            );
+        }
+
+        // 2. Dar tempo ao Windows para processar o movimento.
+        Thread.Sleep(100);
+
+        // 3. Pressionar o botão.
+        SendMouse(firstFlag, mouseData);
+
+        Thread.Sleep(50);
+
+        // 4. Libertar o botão.
+        if (secondFlag != 0)
+        {
+            SendMouse(secondFlag);
+        }
+
+        // 5. Dar tempo ao sistema para processar o clique.
+        Thread.Sleep(150);
     }
-
-    // Repor o cursor na posição original.
-    inputs.Add(
-        CreateAbsoluteMoveInput(
-            originalPosition.X,
-            originalPosition.Y
-        )
-    );
-
-    uint sent = SendInput(
-        (uint)inputs.Count,
-        inputs.ToArray(),
-        Marshal.SizeOf<INPUT>()
-    );
-
-    if (sent != (uint)inputs.Count)
+    finally
     {
-        // Recuperação adicional caso o envio falhe parcialmente.
+        // 6. Repor o cursor original.
         SetCursorPos(
             originalPosition.X,
             originalPosition.Y
         );
-
-        throw new Win32Exception(
-            Marshal.GetLastWin32Error(),
-            "Could not send all mouse inputs."
-        );
     }
 }
+
+
 
 private INPUT CreateAbsoluteMoveInput(int x, int y)
 {

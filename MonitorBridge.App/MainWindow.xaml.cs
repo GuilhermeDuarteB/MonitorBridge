@@ -23,40 +23,44 @@ public partial class MainWindow : Window
     private bool _isCapturing;
 
 
-    private void PreviewImage_MouseMove(
-        object sender,
-        WpfMouseEventArgs e)
+    
+private void PreviewImage_MouseMove(
+    object sender,
+    WpfMouseEventArgs e)
+{
+    if (!_isPreviewRunning ||
+        MonitorComboBox.SelectedItem is not DisplayMonitor monitor)
+        return;
+
+    WpfPoint position = e.GetPosition(PreviewImage);
+
+    bool isInsideImage = CoordinateMapper.TryMapToMonitor(
+        position,
+        PreviewImage.ActualWidth,
+        PreviewImage.ActualHeight,
+        monitor.Width,
+        monitor.Height,
+        out WpfPoint mappedPosition,
+        out _
+    );
+
+    if (!isInsideImage)
     {
-        if (!_isPreviewRunning ||
-            MonitorComboBox.SelectedItem is not DisplayMonitor monitor)
-            return;
-
-        WpfPoint position = e.GetPosition(PreviewImage);
-
-        bool isInsideImage = CoordinateMapper.TryMapToMonitor(
-            position,
-            PreviewImage.ActualWidth,
-            PreviewImage.ActualHeight,
-            monitor.Width,
-            monitor.Height,
-            out WpfPoint mappedPosition,
-            out Rect displayedBounds
-        );
-
-        if (!isInsideImage)
-        {
-            RemoteCursor.Visibility = Visibility.Collapsed;
-            return;
-        }
-
-        RemoteCursor.Visibility = Visibility.Visible;
-
-        Canvas.SetLeft(RemoteCursor, position.X);
-        Canvas.SetTop(RemoteCursor, position.Y);
-
-        StatusText.Text =
-            $"Remote cursor | X: {(int)mappedPosition.X} | Y: {(int)mappedPosition.Y}";
+        RemoteCursor.Visibility = Visibility.Collapsed;
+        return;
     }
+
+    WpfPoint overlayPosition = e.GetPosition(CursorOverlay);
+
+    RemoteCursor.Visibility = Visibility.Visible;
+
+    Canvas.SetLeft(RemoteCursor, overlayPosition.X);
+    Canvas.SetTop(RemoteCursor, overlayPosition.Y);
+
+    StatusText.Text =
+        $"Remote cursor | X: {(int)mappedPosition.X} | Y: {(int)mappedPosition.Y}";
+}
+
 
 
     public MainWindow()
@@ -76,19 +80,29 @@ public partial class MainWindow : Window
         RefreshMonitors();
     }
 
-    private void RefreshMonitors()
-    {
-        var monitors = _monitorService.GetMonitors();
 
-        MonitorComboBox.ItemsSource = monitors;
+private void RefreshMonitors()
+{
+    var monitors = _monitorService.GetMonitors();
 
-        var secondaryMonitor = monitors.FirstOrDefault(m => !m.IsPrimary);
+    MonitorComboBox.ItemsSource = monitors;
 
-        MonitorComboBox.SelectedItem =
-            secondaryMonitor ?? monitors.FirstOrDefault();
+    var secondaryMonitor =
+        monitors.FirstOrDefault(m => !m.IsPrimary);
 
-        StatusText.Text = $"{monitors.Count} monitor(s) detected.";
-    }
+    MonitorComboBox.SelectedItem =
+        secondaryMonitor ?? monitors.FirstOrDefault();
+
+    var monitorInfo = string.Join(
+        " | ",
+        monitors.Select(m =>
+            $"{m.Name}: X={m.Left}, Y={m.Top}, " +
+            $"{m.Width}x{m.Height}")
+    );
+
+    StatusText.Text = monitorInfo;
+}
+
 
     private void Refresh_Click(object sender, RoutedEventArgs e)
     {
