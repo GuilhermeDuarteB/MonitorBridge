@@ -99,11 +99,13 @@
 
             <Grid>
                 <Image x:Name="PreviewImage"
-                       Stretch="Fill"
-                       Focusable="True"
-                       MouseDown="PreviewImage_MouseDown"
-                       MouseMove="PreviewImage_MouseMove"
-                       MouseWheel="PreviewImage_MouseWheel"/>
+       Stretch="Uniform"
+       HorizontalAlignment="Stretch"
+       VerticalAlignment="Stretch"
+       Focusable="True"
+       MouseDown="PreviewImage_MouseDown"
+       MouseMove="PreviewImage_MouseMove"
+       MouseWheel="PreviewImage_MouseWheel"/>
 
                 <Canvas x:Name="CursorOverlay"
                         IsHitTestVisible="False"

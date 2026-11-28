@@ -13,7 +13,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("MonitorBridge.App")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+b9a074d341a8bb39ae9d11924ef145ab2e402a7c")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+b0f1f6323848bb538cdd08ad37d7215560502a0e")]
 [assembly: System.Reflection.AssemblyProductAttribute("MonitorBridge.App")]
 [assembly: System.Reflection.AssemblyTitleAttribute("MonitorBridge.App")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

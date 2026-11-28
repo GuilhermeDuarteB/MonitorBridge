@@ -1,8 +1,3 @@
-C:\Users\guigu\MonitorBridge\MonitorBridge.App\bin\Debug\net10.0-windows\MonitorBridge.App.exe
-C:\Users\guigu\MonitorBridge\MonitorBridge.App\bin\Debug\net10.0-windows\MonitorBridge.App.deps.json
-C:\Users\guigu\MonitorBridge\MonitorBridge.App\bin\Debug\net10.0-windows\MonitorBridge.App.runtimeconfig.json
-C:\Users\guigu\MonitorBridge\MonitorBridge.App\bin\Debug\net10.0-windows\MonitorBridge.App.dll
-C:\Users\guigu\MonitorBridge\MonitorBridge.App\bin\Debug\net10.0-windows\MonitorBridge.App.pdb
 C:\Users\guigu\MonitorBridge\MonitorBridge.App\obj\Debug\net10.0-windows\MainWindow.baml
 C:\Users\guigu\MonitorBridge\MonitorBridge.App\obj\Debug\net10.0-windows\MainWindow.g.cs
 C:\Users\guigu\MonitorBridge\MonitorBridge.App\obj\Debug\net10.0-windows\App.g.cs
@@ -13,6 +8,11 @@ C:\Users\guigu\MonitorBridge\MonitorBridge.App\obj\Debug\net10.0-windows\Monitor
 C:\Users\guigu\MonitorBridge\MonitorBridge.App\obj\Debug\net10.0-windows\MonitorBridge.App.AssemblyInfo.cs
 C:\Users\guigu\MonitorBridge\MonitorBridge.App\obj\Debug\net10.0-windows\MonitorBridge.App.csproj.CoreCompileInputs.cache
 C:\Users\guigu\MonitorBridge\MonitorBridge.App\obj\Debug\net10.0-windows\MonitorBridge.App.sourcelink.json
+C:\Users\guigu\MonitorBridge\MonitorBridge.App\bin\Debug\net10.0-windows\MonitorBridge.App.exe
+C:\Users\guigu\MonitorBridge\MonitorBridge.App\bin\Debug\net10.0-windows\MonitorBridge.App.deps.json
+C:\Users\guigu\MonitorBridge\MonitorBridge.App\bin\Debug\net10.0-windows\MonitorBridge.App.runtimeconfig.json
+C:\Users\guigu\MonitorBridge\MonitorBridge.App\bin\Debug\net10.0-windows\MonitorBridge.App.dll
+C:\Users\guigu\MonitorBridge\MonitorBridge.App\bin\Debug\net10.0-windows\MonitorBridge.App.pdb
 C:\Users\guigu\MonitorBridge\MonitorBridge.App\obj\Debug\net10.0-windows\MonitorBridge.App.dll
 C:\Users\guigu\MonitorBridge\MonitorBridge.App\obj\Debug\net10.0-windows\refint\MonitorBridge.App.dll
 C:\Users\guigu\MonitorBridge\MonitorBridge.App\obj\Debug\net10.0-windows\MonitorBridge.App.pdb
