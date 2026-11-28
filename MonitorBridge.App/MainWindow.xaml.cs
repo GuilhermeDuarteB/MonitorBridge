@@ -94,10 +94,12 @@ private void PreviewImage_MouseMove(object sender, WpfMouseEventArgs e){
             StopPreview();
             return;
         }
+        
 
         if (MonitorComboBox.SelectedItem is not DisplayMonitor)
         {
             StatusText.Text = "Please select a monitor.";
+            
             return;
         }
 
@@ -149,9 +151,6 @@ private void PreviewImage_MouseMove(object sender, WpfMouseEventArgs e){
             if (_isPreviewRunning)
             {
                 PreviewImage.Source = frame;
-
-                StatusText.Text =
-                    $"Live preview | {monitor.Name} | {monitor.Resolution}";
             }
         }
         catch (Exception ex)
@@ -172,65 +171,120 @@ private void PreviewImage_MouseMove(object sender, WpfMouseEventArgs e){
             await CaptureFrameAsync();
     }
 
-    private void TestMouse_Click(object sender, RoutedEventArgs e)
+private void TestMouse_Click(object sender, RoutedEventArgs e)
+{
+    if (!_isPreviewRunning)
     {
-        if (MonitorComboBox.SelectedItem is not DisplayMonitor monitor)
-            return;
-
-        int centerX = monitor.Left + monitor.Width / 2;
-        int centerY = monitor.Top + monitor.Height / 2;
-
-        _inputService.MoveMouse(centerX, centerY);
-
-        StatusText.Text = "Mouse moved to monitor center.";
+        StatusText.Text = "Start the preview first.";
+        return;
     }
+
+    double centerX = PreviewImage.ActualWidth / 2;
+    double centerY = PreviewImage.ActualHeight / 2;
+
+    Canvas.SetLeft(RemoteCursor, centerX);
+    Canvas.SetTop(RemoteCursor, centerY);
+
+    StatusText.Text = "Virtual cursor positioned at display center.";
+}
 
     // Converte a posição clicada na pré-visualização
     // para as coordenadas reais do monitor.
-    private void PreviewImage_MouseDown(object sender, MouseButtonEventArgs e)
-    {
-        if (!_isPreviewRunning ||
-            MonitorComboBox.SelectedItem is not DisplayMonitor monitor)
-            return;
+    private void PreviewImage_MouseDown(
+    object sender,
+    MouseButtonEventArgs e)
+{
+    if (!_isPreviewRunning ||
+        MonitorComboBox.SelectedItem is not DisplayMonitor monitor)
+        return;
 
-        PreviewImage.Focus();
+    if (PreviewImage.ActualWidth <= 1 ||
+        PreviewImage.ActualHeight <= 1)
+        return;
 
-        WpfPoint position = e.GetPosition(PreviewImage);
-        var imageBounds = new Rect(
-            0, 0,
+    WpfPoint position = e.GetPosition(PreviewImage);
+
+    WpfPoint mappedPosition = CoordinateMapper.MapToMonitor(
+        position,
+        new Rect(
+            0,
+            0,
             PreviewImage.ActualWidth,
-            PreviewImage.ActualHeight);
+            PreviewImage.ActualHeight
+        ),
+        monitor.Width,
+        monitor.Height
+    );
 
-        WpfPoint mappedPosition = CoordinateMapper.MapToMonitor(
-            position,
-            imageBounds,
-            monitor.Width,
-            monitor.Height);
+    int targetX = monitor.Left + (int)mappedPosition.X;
+    int targetY = monitor.Top + (int)mappedPosition.Y;
 
-        int targetX = monitor.Left + (int)mappedPosition.X;
-        int targetY = monitor.Top + (int)mappedPosition.Y;
-
-        _inputService.MoveMouse(targetX, targetY);
-
+    try
+    {
         if (e.ChangedButton == MouseButton.Left)
-            _inputService.LeftClick();
+        {
+            _inputService.LeftClickAt(targetX, targetY);
+        }
         else if (e.ChangedButton == MouseButton.Right)
-            _inputService.RightClick();
+        {
+            _inputService.RightClickAt(targetX, targetY);
+        }
+        else
+        {
+            return;
+        }
 
         StatusText.Text =
             $"Click sent | X: {targetX} | Y: {targetY}";
-
-        e.Handled = true;
     }
-
-    private void PreviewImage_MouseWheel(object sender, MouseWheelEventArgs e)
+    catch (Exception ex)
     {
-        if (!_isPreviewRunning)
-            return;
-
-        _inputService.Scroll(e.Delta);
-        e.Handled = true;
+        StatusText.Text = $"Input error: {ex.Message}";
     }
+
+    e.Handled = true;
+}
+
+private void PreviewImage_MouseWheel(
+    object sender,
+    MouseWheelEventArgs e)
+{
+    if (!_isPreviewRunning ||
+        MonitorComboBox.SelectedItem is not DisplayMonitor monitor)
+        return;
+
+    if (PreviewImage.ActualWidth <= 1 ||
+        PreviewImage.ActualHeight <= 1)
+        return;
+
+    WpfPoint position = e.GetPosition(PreviewImage);
+
+    WpfPoint mappedPosition = CoordinateMapper.MapToMonitor(
+        position,
+        new Rect(
+            0,
+            0,
+            PreviewImage.ActualWidth,
+            PreviewImage.ActualHeight
+        ),
+        monitor.Width,
+        monitor.Height
+    );
+
+    int targetX = monitor.Left + (int)mappedPosition.X;
+    int targetY = monitor.Top + (int)mappedPosition.Y;
+
+    try
+    {
+        _inputService.ScrollAt(targetX, targetY, e.Delta);
+    }
+    catch (Exception ex)
+    {
+        StatusText.Text = $"Scroll error: {ex.Message}";
+    }
+
+    e.Handled = true;
+}
 
     protected override void OnClosed(EventArgs e)
     {
