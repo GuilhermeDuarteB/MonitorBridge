@@ -98,49 +98,38 @@
                 Padding="16">
 
             <Grid>
-                <Grid.RowDefinitions>
-                    <RowDefinition Height="Auto"/>
-                    <RowDefinition Height="*"/>
-                </Grid.RowDefinitions>
+                <Image x:Name="PreviewImage"
+                       Stretch="Fill"
+                       Focusable="True"
+                       MouseDown="PreviewImage_MouseDown"
+                       MouseMove="PreviewImage_MouseMove"
+                       MouseWheel="PreviewImage_MouseWheel"/>
 
-                <TextBlock Grid.Row="0"
-                           Text="LIVE PREVIEW"
-                           FontSize="11"
-                           FontWeight="SemiBold"
-                           Foreground="#94A3B8"
-                           Margin="0,0,0,12"/>
+                <Canvas x:Name="CursorOverlay"
+                        IsHitTestVisible="False"
+                        Visibility="Collapsed">
 
-                <Border Grid.Row="1"
-                        Background="#020617"
-                        CornerRadius="8"
-                        ClipToBounds="True">
+                    <Path x:Name="RemoteCursor"
+                          Data="M 0,0 L 0,18 L 5,13 L 9,22 L 13,20 L 9,11 L 16,11 Z"
+                          Fill="White"
+                          Stroke="#111827"
+                          StrokeThickness="1.2"/>
+                </Canvas>
 
-                    <Grid>
-                        <Image x:Name="PreviewImage"
-                               Stretch="Fill"
-                               Focusable="True"
-                               MouseDown="PreviewImage_MouseDown"
-                               MouseWheel="PreviewImage_MouseWheel"
-                               MouseMove="PreviewImage_MouseWheel"/>
-
-                        <StackPanel x:Name="EmptyState"
-                                    HorizontalAlignment="Center"
-                                    VerticalAlignment="Center">
-
-                            <TextBlock Text="No preview available"
-                                       Foreground="White"
-                                       FontSize="20"
-                                       FontWeight="SemiBold"
-                                       HorizontalAlignment="Center"/>
-
-                            <TextBlock Text="Select a display and start preview"
-                                       Foreground="#64748B"
-                                       FontSize="13"
-                                       Margin="0,8,0,0"
-                                       HorizontalAlignment="Center"/>
-                        </StackPanel>
-                    </Grid>
-                </Border>
+                <StackPanel x:Name="EmptyState"
+                            HorizontalAlignment="Center"
+                            VerticalAlignment="Center">
+                    <TextBlock Text="No preview available"
+                               Foreground="White"
+                               FontSize="20"
+                               FontWeight="SemiBold"
+                               HorizontalAlignment="Center"/>
+                    <TextBlock Text="Select a display and start preview"
+                               Foreground="#64748B"
+                               FontSize="13"
+                               Margin="0,8,0,0"
+                               HorizontalAlignment="Center"/>
+                </StackPanel>
             </Grid>
         </Border>
 

@@ -6,10 +6,13 @@ using MonitorBridge.App.Models;
 using MonitorBridge.App.Services;
 using MonitorBridge.App.Helpers;
 using WpfPoint = System.Windows.Point;
+using System.Windows.Shapes;
+using WpfMouseEventArgs = System.Windows.Input.MouseEventArgs;
 namespace MonitorBridge.App;
 
 public partial class MainWindow : Window
 {
+    
     private readonly MonitorService _monitorService = new();
     private readonly ScreenCaptureService _captureService = new();
     private readonly InputService _inputService = new();
@@ -18,6 +21,34 @@ public partial class MainWindow : Window
 
     private bool _isPreviewRunning;
     private bool _isCapturing;
+
+private void PreviewImage_MouseMove(object sender, WpfMouseEventArgs e){
+    if (!_isPreviewRunning ||
+        MonitorComboBox.SelectedItem is not DisplayMonitor monitor)
+        return;
+
+    // Posição do rato dentro da preview
+    WpfPoint position = e.GetPosition(PreviewImage);
+
+    // Limitar a posição aos limites da imagem
+    double x = Math.Clamp(position.X, 0, PreviewImage.ActualWidth - 1);
+    double y = Math.Clamp(position.Y, 0, PreviewImage.ActualHeight - 1);
+
+    // Converter para coordenadas do monitor selecionado
+    WpfPoint mappedPosition = CoordinateMapper.MapToMonitor(
+        new WpfPoint(x, y),
+        new Rect(0, 0, PreviewImage.ActualWidth, PreviewImage.ActualHeight),
+        monitor.Width,
+        monitor.Height);
+
+    // Atualizar a posição visual do cursor
+    Canvas.SetLeft(RemoteCursor, x);
+    Canvas.SetTop(RemoteCursor, y);
+
+    // Mostrar a posição correspondente no monitor
+    StatusText.Text =
+        $"Remote cursor | X: {(int)mappedPosition.X} | Y: {(int)mappedPosition.Y}";
+}
 
     public MainWindow()
     {
@@ -74,6 +105,7 @@ public partial class MainWindow : Window
 
         StartStopButton.Content = "Stop Preview";
         EmptyState.Visibility = Visibility.Collapsed;
+        CursorOverlay.Visibility = Visibility.Visible;
 
         _captureTimer.Start();
 
@@ -82,6 +114,7 @@ public partial class MainWindow : Window
 
     private void StopPreview()
     {
+        CursorOverlay.Visibility = Visibility.Collapsed;
         _captureTimer.Stop();
 
         _isPreviewRunning = false;
